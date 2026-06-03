@@ -1,0 +1,97 @@
+services:
+  wetty:
+    image: wettyoss/wetty
+    ports:
+      - "3000:3000"
+    command: --ssh-host=ubuntu-01
+      
+  ubuntu-01:
+    image: ubuntu:24.04
+    container_name: lab-ubuntu-01
+    hostname: ubuntu-01
+    restart: unless-stopped
+    volumes:
+    - ./:/root/labs
+    - /var/run/docker.sock:/var/run/docker.sock
+    command: >
+      bash -c "
+      apt-get update &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y openssh-server curl ca-certificates gnupg &&
+      install -m 0755 -d /etc/apt/keyrings &&
+      curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc &&
+      chmod a+r /etc/apt/keyrings/docker.asc &&
+      echo \"deb [arch=$$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $$(. /etc/os-release && echo $$VERSION_CODENAME) stable\" > /etc/apt/sources.list.d/docker.list &&
+      apt-get update &&
+      apt-get install -y docker-ce-cli &&
+      mkdir -p /run/sshd &&
+      touch /var/log/sshd.log &&
+      echo 'root:root' | chpasswd &&
+      sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config &&
+      sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config &&
+      echo \"To run a lab, first start the preparation with 'bash labs/01_ssh/prep.sh'.
+      Then read the instructions with 'cat labs/01_ssh/guide.md'.
+      To check if your solution is correct, run 'bash labs/01_ssh/check.sh'.\" > /etc/motd &&
+      rm -f /etc/update-motd.d/* &&
+      echo 'cd /root/labs' >> /root/.bashrc &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        man-db \
+        manpages \
+        manpages-dev \
+        manpages-posix \
+        less &&
+      echo 'DONE - Starting sshd' &&
+      /usr/sbin/sshd -D -E /var/log/sshd.log
+      "
+  alma-01:
+    image: almalinux:9
+    container_name: lab-alma-01
+    hostname: alma-01
+    restart: unless-stopped
+    command: >
+      bash -c "
+      dnf -y install openssh-server &&
+      ssh-keygen -A &&
+      echo root:root | chpasswd &&
+      sed -i 's/^#PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config &&
+      sed -i 's/^PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config ||
+      echo 'PasswordAuthentication yes' >> /etc/ssh/sshd_config &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        man-db \
+        manpages \
+        manpages-dev \
+        manpages-posix \
+        less &&
+      /usr/sbin/sshd -D -E /var/log/sshd.log
+      "
+
+  suse-01:
+    image: opensuse/leap:15.5
+    container_name: lab-suse-01
+    hostname: suse-01
+    restart: unless-stopped
+    command: >
+      bash -c "
+      zypper --non-interactive install openssh &&
+      ssh-keygen -A &&
+      echo root:root | chpasswd &&
+      sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config &&
+      sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config &&
+      /usr/sbin/sshd -D -E /var/log/sshd.log
+      "
+
+  ubuntu-02:
+    image: ubuntu:24.04
+    container_name: lab-ubuntu-02
+    hostname: ubuntu-02
+    restart: unless-stopped
+    command: >
+      bash -c "
+      apt-get update &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y openssh-server &&
+      mkdir -p /run/sshd &&
+      touch /var/log/sshd.log &&
+      echo 'root:root' | chpasswd &&
+      sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config &&
+      sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config &&
+      /usr/sbin/sshd -D -E /var/log/sshd.log
+      "
