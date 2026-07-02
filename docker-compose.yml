@@ -33,12 +33,7 @@ services:
       To check if your solution is correct, run 'bash labs/01_ssh/check.sh'.\" > /etc/motd &&
       rm -f /etc/update-motd.d/* &&
       echo 'cd /root/labs' >> /root/.bashrc &&
-      DEBIAN_FRONTEND=noninteractive apt-get install -y \
-        man-db \
-        manpages \
-        manpages-dev \
-        manpages-posix \
-        less &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y man-db manpages manpages-dev manpages-posix less &&
       echo 'DONE - Starting sshd' &&
       /usr/sbin/sshd -D -E /var/log/sshd.log
       "

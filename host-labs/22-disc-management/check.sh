@@ -12,7 +12,7 @@ check_file() {
 }
 
 # Part 1: Check ext4
-if ! df | grep -q "/mnt/ext4-data.*ext4"; then
+if ! df | grep -q "/dev/sdb1.*/mnt/ext4-data.*ext4"; then
   echo "FAIL: /dev/sdb1 not mounted with ext4 at /mnt/ext4-data"
   exit 1
 fi
@@ -31,7 +31,7 @@ fi
 echo "OK:   ext4 test files created"
 
 # Part 2: Check XFS
-if ! df | grep -q "/mnt/xfs-data.*xfs"; then
+if ! df | grep -q "/dev/sdc1.*/mnt/xfs-data.*xfs"; then
   echo "FAIL: /dev/sdc1 not mounted with XFS at /mnt/xfs-data"
   exit 1
 fi
